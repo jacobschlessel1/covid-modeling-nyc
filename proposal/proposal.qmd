@@ -26,7 +26,7 @@ others, and research has shown that individuals in certain minority groups
 are infected at a higher rate and receive worse outcomes compared to white 
 people (@kff2025). To understand what factors contribute to these
 health disparities, we can quantify the severity at which 
-different regions have been impacted by COVID and examine how demopgraphic, 
+different regions have been impacted by COVID and examine how demographic, 
 socioeconomic, and infrastructural variables relate to public health outcomes. 
 We can analyze patterns of infection and mortality in both wealthy and 
 economically disadvanted communities to establish correlations between 
@@ -40,8 +40,8 @@ observed different outcomes throughout the entire COVID pandemic. According to
 pandemic-realted public health studies from all around the world and found that 
 the majority of papers concluded that public health inequities are correlated 
 to a wide variety of socioeconomic factors like health-care access, housing, 
-unemployment, and more.Work has also been done to classify the vulnerability of 
-different regions to future COVID-19 outbreaks.For instance, @surgoventures2024 
+unemployment, and more. Work has also been done to classify the vulnerability of 
+different regions to future COVID-19 outbreaks. For instance, @surgoventures2024 
 created the COVID-19 Community Vulnerability Index to classify the risk that 
 each county in the United States has to a future pandemic. Ongoing research 
 continues to investigate spatio-temporal epidemiological data to understand what 
