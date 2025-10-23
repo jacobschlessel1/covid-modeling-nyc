@@ -1,7 +1,7 @@
 ---
-title: "This is an Interesting Title"
-author: "First M. Last"
-date: "2025-10-14"
+title: "Final Project Proposal"
+author: "Jacob Schlessel"
+date: "2025-10-22"
 format:
   pdf:
     colorlinks: true
@@ -26,6 +26,24 @@ Cite at least two references.
 Cite a reference in text: @agonafir2022machine did something.
 Cite a reference in parenthesis: some interesting work has been done
 [@agonafir2022understanding].
+
+There is a strong need to be able to classify how vulnerable different
+geographical areas are to potential outbreaks of COVID-19 and other airborne
+respiratory illnesses. Across both the city and county levels, certain regions 
+represent a higher number of per-capita COVID cases and deaths than
+others, and research has shown that individuals in certain minority groups 
+are infected at a higher rate and receive worse outcomes compared to white 
+people (kff.org). To understand what factors contribute to these
+health disparities, we can quantify the severity at which 
+different regions have been impacted by COVID and examine how demopgraphic, 
+socioeconomic, and infrastrucural variables relate to public health outcomes. 
+We can analyze patterns of infection and mortality in both wealthy and 
+economically disadvanted communities to establish correlations between 
+economic status and COVID mortality rates as a starting point for justification
+for higher infrastructure investment into at-risk communities
+
+
+
 
 # Specific Aims
 
@@ -55,3 +73,12 @@ limitations of your work? What is your fall-back plan if something
 unexpected happens?
 
 # References  
+
+- https://precisionforcovid.org/ccvi?
+
+- https://www.kff.org/covid-19/covid-19-cases-and-deaths-by-race-ethnicity-
+    current-data-and-changes-over-time/?utm_source=chatgpt.com
+
+
+
+
