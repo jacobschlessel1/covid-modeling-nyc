@@ -119,12 +119,6 @@ model.
 
 # Methods and Research Design
 
-What design or methods will you use? Cite relevant references too if
-needed [@agonafir2022machine; @agonafir2022understanding].
-Show your thoughts on modeling, visualization, analysis,
-prediction, validation, or other methodological issues you need
-address in order to answer your scientific questions.
-
 To complete exploratory data analysis, we will visualize the geographic
 patterns of COVID case and death rates, vaccination coverage, socioeconomic 
 indicators, and other relevant features to get an intial idea of how different
@@ -151,9 +145,27 @@ will be evaluated using AUC and precision-recall metrics.
 
 # Discussion
 
-What are the most challenge parts of the task? What are the
-limitations of your work? What is your fall-back plan if something
-unexpected happens?
+The most challenging part of this project will be cleaning the data and 
+handling missing values. In the nyc.gov COVID case data, there are many missing
+values for case, hospitalization, and death rates at specific points in time for 
+some zip codes. If there is enough valid data, then initial plan is to fill
+the missing values using multiple imputation, however if there is too much data
+missing then I may need to widen the scope of this project to larger
+geogrpahical regions.
+
+Another potential obstacle for this project is the possiblity of high 
+multicollinearity between predictors (age of population, vaccination rates, and
+more). It may be difficult to find enough features that are not highly
+correlated with one another while still producing a decent model, so I may need
+to look for additional data sources to provide zip code level information. 
+
+When the project is finished, it will be difficult or impossible to establish
+a causal relationship between our predictor variables and response variables.
+K-means clustering as a framework only shows association between variables,
+not causation or even direct correlation. This project will not make strong
+claims that one variable causes another, it will only demonstrate that two 
+variables are related in some way.
+
 
 # References  
 
