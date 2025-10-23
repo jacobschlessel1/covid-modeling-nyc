@@ -80,7 +80,6 @@ coincide with racial or economic demopgraphic patterns?
 of a later COVID surge?
 
 
-
 # Data
 
 You should have identified the data needed for your project, instead
@@ -88,6 +87,40 @@ of stating that you will try to find some data. Give a description
 about your data (source, coverage, key variables, structure, etc.) 
 and justify its suitability for your research questions.
 
+Data source 1: [nyc.gov COVID data](
+https://github.com/nychealth/coronavirus-data)
+
+This GitHub repository offers a plethora of data related to COVID cases, 
+hospitalizations, and deaths. The data is collected by the New York City Health
+Department and updates are made to the repository either weekly or monthly
+depending on the subject matter. There are a wide variety of datasets available
+for a number of different use cases, as many key metrics (like weekly cases or 
+deaths for example) are broken down by different categories like age, zip-code, 
+race, and more. This will make it extremely useful for analysis and modeling,
+as we can easily merge different datasets on the zip code variable to create
+visualizations and perform statistical tests.
+
+Data source 2: [nyc.gov COVID-19 Vaccination Data](
+https://github.com/nychealth/covid-vaccine-data?tab=readme-ov-file)
+
+Similarly to how it collects COVID case data, the New York City Health 
+Department also collects data regading vaccination data for the city's 
+population. This GitHub repository provides datasets for vaccination rates by
+zip code, age, borough, sex, and other critical trait categories. This data 
+will be highly useful to provide features for modeling the COVID 
+vulnerability of each zip code, as proportion of vaccinated individuals in each
+zip code is likely correlated with the number of COVID-related 
+hopsitalizations and deaths.
+
+Data Source 3: [NYC Open Data Hospital Locations](
+https://data.cityofnewyork.us/Health/hospital/q6fj-vxf8/about_data)
+
+NYC Open Data has a dataset that includes the name and location of each
+hospital in New York City. Since location is stored as a latitude/
+longitude coordinate pair, we will be able to use GeoPy to plot the location of 
+each hospital. For modeling purposes, we will calculate the number of hospitals 
+within a specific radius of each zip code to use this as a feature for our
+model.
 
 # Methods and Research Design
 
