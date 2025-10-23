@@ -18,15 +18,6 @@ csl: apa.csl
 
 # Introduction
 
-Background about your research; touch the three questions to be
-addressed in an introduction (why do we care; what have been done;
-what's new). 
-
-Cite at least two references. 
-Cite a reference in text: @agonafir2022machine did something.
-Cite a reference in parenthesis: some interesting work has been done
-[@agonafir2022understanding].
-
 There is a strong need to be able to classify how vulnerable different
 geographical areas are to potential outbreaks of COVID-19 and other airborne
 respiratory illnesses. Across both the city and county levels, certain regions 
@@ -36,13 +27,31 @@ are infected at a higher rate and receive worse outcomes compared to white
 people (kff.org). To understand what factors contribute to these
 health disparities, we can quantify the severity at which 
 different regions have been impacted by COVID and examine how demopgraphic, 
-socioeconomic, and infrastrucural variables relate to public health outcomes. 
+socioeconomic, and infrastructural variables relate to public health outcomes. 
 We can analyze patterns of infection and mortality in both wealthy and 
 economically disadvanted communities to establish correlations between 
-economic status and COVID mortality rates as a starting point for justification
-for higher infrastructure investment into at-risk communities
+economic status and COVID mortality rates, which can be used as a starting 
+point for justification for greater medical infrastructure investment 
+and economic development in at-risk communities.
 
-
+Many studies have proven that areas of different socioeconomic status have 
+observed different outcomes throughout the entire COVID pandemic. Researchers 
+at Newcastle University (UK) analyzed 95 pandemic-realted public health studies 
+from all around the world and found that the majority of papers concluded that 
+public health inequities are correlated to a wide variety of socioeconomic 
+factors like health-care access, housing, unemployment, and more. These
+disparities were observed in countries around the world, not just a single group
+in the same continent. Work has also been done to classify the vulnerability
+of different regions to future COVID-19 outbreaks. For instance, an organizaton
+called Surgo Ventures created the COVID-19 Community Vulnerability Index
+to classify the risk that each county in the United States has to a future
+pandemic. Ongoing research continues to investigate spatio-temporal 
+epidemiological data to understand what specific mechanisms cause certain 
+regions to be more vulnerable than others. This project will aim to narrow
+the focus of this type of analysis to the zip-code level, assigning each 
+New York City zip code a classification of vulnerability to future outbreaks of 
+COVID or similar respiratory illnesses, examining how vulnerability differs
+in wealthy and poor neighborhoods.
 
 
 # Specific Aims
@@ -77,7 +86,10 @@ unexpected happens?
 - https://precisionforcovid.org/ccvi?
 
 - https://www.kff.org/covid-19/covid-19-cases-and-deaths-by-race-ethnicity-
-    current-data-and-changes-over-time/?utm_source=chatgpt.com
+    current-data-and-changes-over-time/?
+
+- https://www.sciencedirect.com/science/article/pii/S2468266722002237?
+
 
 
 
