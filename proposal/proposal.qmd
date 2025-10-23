@@ -82,11 +82,6 @@ of a later COVID surge?
 
 # Data
 
-You should have identified the data needed for your project, instead
-of stating that you will try to find some data. Give a description
-about your data (source, coverage, key variables, structure, etc.) 
-and justify its suitability for your research questions.
-
 Data source 1: [nyc.gov COVID data](
 https://github.com/nychealth/coronavirus-data)
 
@@ -129,6 +124,30 @@ needed [@agonafir2022machine; @agonafir2022understanding].
 Show your thoughts on modeling, visualization, analysis,
 prediction, validation, or other methodological issues you need
 address in order to answer your scientific questions.
+
+To complete exploratory data analysis, we will visualize the geographic
+patterns of COVID case and death rates, vaccination coverage, socioeconomic 
+indicators, and other relevant features to get an intial idea of how different
+areas of the city differ in these metrics. We will create a correlation matrix
+and scatterplots to visualize trends and possible nonlinear relationships
+between features.
+
+The end result of this project will be a k-means clustering model that
+groups NYC zip-code areas based on demographic, socioeconomic, vaccination,
+and healthcare-access variables. Each feature will be standardized so all
+features contribute equally to the classification. We will use the elbow method
+to find the optimal number of clusters. 
+
+After clustering, we will analyze how each cluster differs in COVID-19 severity
+based on case and death rates per 100k people during surge periods. We will use
+Kruskal-Wallis tests to compare medians across clusters and we will compute risk
+ratios to label each cluster as high, medium, or low risk.
+
+For prediction and validation, we will hold out a later surge period and test
+whether the clusters identified from pre-surge features predict which zip code 
+areas experience the highest per-capita case and death rates. Model accuracy
+will be evaluated using AUC and precision-recall metrics.
+
 
 # Discussion
 
