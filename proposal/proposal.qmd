@@ -9,11 +9,11 @@ format:
     number-sections: true
     geometry: margin=1in
     fontsize: 11pt 
-cite-method: citeproc
-link-citations: true
-suppress-bibliography: false
-bibliography: ../references.bib # create your own bib file
-csl: apa.csl
+#cite-method: citeproc
+#link-citations: true
+#suppress-bibliography: false
+#bibliography: ../references.bib # create your own bib file
+#csl: apa.csl
 ---
 
 # Introduction
@@ -56,8 +56,30 @@ in wealthy and poor neighborhoods.
 
 # Specific Aims
 
-Formulate your research question; translate your research questions
-into statistical/data science questions.
+This project will primarily aim to address the following question:
+
+**Why were some New York City neighborhoods more severely impacted by COVID-19
+than others?**
+
+After determining which zip codes were most severely and least severly impacted,
+this project will also investigate the following question:
+
+**How is the severity of COVID-19 outcomes related to the socioeconomic
+composition of different New York City zip-code areas?**
+
+From these research questions, we can formulate the following statistical/
+data science questions:
+
+1. Do COVID-19 case and death rates differ significantly across regions?
+2. Which factors best predict per-capita COVID cases and deaths?
+3. Can NYC zip codes be clustered into high, medium, and low-vulnerability
+groups based on socioeconomic and healthcare-access related features?
+4. Are high-severity zip codes geographically clustered, and do clusters
+coincide with racial or economic demopgraphic patterns?
+5. How accurately can a model trained on pre-surge features predict severity
+of a later COVID surge?
+
+
 
 # Data
 
