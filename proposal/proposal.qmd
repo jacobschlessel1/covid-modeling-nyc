@@ -139,7 +139,7 @@ AUC and precision-recall metrics.
 The most challenging part of this project will be cleaning the data and 
 handling missing values. In the nyc.gov COVID case data, there are many missing
 values for case, hospitalization, and death rates at specific points in time for 
-some zip codes. If there is enough valid data, then initial plan is to fill
+some zip codes. If there is enough valid data, then the initial plan is to fill
 the missing values using multiple imputation, however if there is too much data
 missing then I may need to widen the scope of this project to larger
 geogrpahical regions.
