@@ -79,7 +79,6 @@ coincide with racial or economic demopgraphic patterns?
 5. How accurately can a model trained on pre-surge features predict severity
 of a later COVID surge?
 
-
 # Data
 
 Data source 1: [nyc.gov COVID data](
@@ -135,13 +134,11 @@ to find the optimal number of clusters.
 After clustering, we will analyze how each cluster differs in COVID-19 severity
 based on case and death rates per 100k people during surge periods. We will use
 Kruskal-Wallis tests to compare medians across clusters and we will compute risk
-ratios to label each cluster as high, medium, or low risk.
-
-For prediction and validation, we will hold out a later surge period and test
-whether the clusters identified from pre-surge features predict which zip code 
-areas experience the highest per-capita case and death rates. Model accuracy
-will be evaluated using AUC and precision-recall metrics.
-
+ratios to label each cluster as high, medium, or low risk. For prediction and 
+validation, we will hold out a later surge period and test whether the clusters 
+identified from pre-surge features predict which zip code areas experience the 
+highest per-capita case and death rates. Model accuracy will be evaluated using 
+AUC and precision-recall metrics.
 
 # Discussion
 
