@@ -46,7 +46,7 @@ created the COVID-19 Community Vulnerability Index to classify the risk that
 each county in the United States has to a future pandemic. Ongoing research 
 continues to investigate spatio-temporal epidemiological data to understand what 
 specific mechanisms cause certain regions to be more vulnerable than others. 
-This projectwill aim to narrow the focus of this type of analysis to the 
+This project will aim to narrow the focus of this type of analysis to the 
 zip-code level, assigning each New York City zip code a classification of 
 vulnerability to future outbreaks of COVID or similar respiratory illnesses, 
 examining how vulnerability differs in wealthy and poor neighborhoods.
@@ -66,12 +66,11 @@ data science questions:
 
 1. Do COVID-19 case and death rates differ significantly across regions?
 2. Which factors best predict per-capita COVID cases and deaths?
-3. Can NYC zip codes be clustered into high, medium, and low-vulnerability
-groups based on socioeconomic and healthcare-access related features?
-4. Are high-severity zip codes geographically clustered, and do clusters
+3. Are high-severity zip codes geographically clustered, and do clusters
 coincide with racial or economic demopgraphic patterns?
-5. How accurately can a model trained on pre-surge features predict severity
+4. How accurately can a model trained on pre-surge features predict severity
 of a later COVID surge?
+5. Will the results of any modeling be consistent with previous research?
 
 # Data
 
@@ -110,6 +109,13 @@ each hospital. For modeling purposes, we will calculate the number of hospitals
 within a specific radius of each zip code to use this as a feature for our
 model.
 
+Data Source 4: [ACS Census Data](
+https://www.census.gov/programs-surveys/acs/data.html)
+
+This is the same dataset that was used for the midterm project for this class. 
+It contains a variety of variables related to the socioeconomic status of each 
+zipcode in New York City
+
 # Methods and Research Design
 
 To complete exploratory data analysis, we will visualize the geographic
@@ -119,20 +125,14 @@ areas of the city differ in these metrics. We will create a correlation matrix
 and scatterplots to visualize trends and possible nonlinear relationships
 between features.
 
-The end result of this project will be a k-means clustering model that
-groups NYC zip-code areas based on demographic, socioeconomic, vaccination,
-and healthcare-access variables. Each feature will be standardized so all
-features contribute equally to the classification. We will use the elbow method
-to find the optimal number of clusters. 
-
-After clustering, we will analyze how each cluster differs in COVID-19 severity
-based on case and death rates per 100k people during surge periods. We will use
-Kruskal-Wallis tests to compare medians across clusters and we will compute risk
-ratios to label each cluster as high, medium, or low risk. For prediction and 
-validation, we will hold out a later surge period and test whether the clusters 
-identified from pre-surge features predict which zip code areas experience the 
-highest per-capita case and death rates. Model accuracy will be evaluated using 
-AUC and precision-recall metrics.
+The end result of this project will be a comparison of the predictive power that 
+different types of supervised machine-learning models have in predicting the 
+death rate of COVID-19 in different NYC zipcodes. One model will be trained 
+using regularized linear regression and another using random forests, then the 
+two will be compared using AUC and precision-recall metrics. These models will 
+not consider the spatial/temporal dependencies that may exist, rather they will 
+focus on predicting COVID severity based on socioeconomic and infrastuructal 
+data.
 
 # Discussion
 
@@ -140,22 +140,26 @@ The most challenging part of this project will be cleaning the data and
 handling missing values. In the nyc.gov COVID case data, there are many missing
 values for case, hospitalization, and death rates at specific points in time for 
 some zip codes. If there is enough valid data, then the initial plan is to fill
-the missing values using multiple imputation, however if there is too much data
-missing then I may need to widen the scope of this project to larger
-geogrpahical regions.
+the missing values using multiple imputation. If there is too much data
+missing, I will use the maximum value observed for case/hospitalization/death 
+rate during a surge for each zipcode as the response variable, which will work 
+because upon first glance, most data is missing in warmer months and not during 
+surge periods.
 
 Another potential obstacle for this project is the possiblity of high 
 multicollinearity between predictors (age of population, vaccination rates, 
 and more). It may be difficult to find enough features that are not highly
 correlated with one another while still producing a decent model, so I may need
-to look for additional data sources to provide zip code level information. 
+to look for additional data sources to provide zip code level information. If I 
+find that models are not powerful enough after correcting for multicollinearity, 
+I will use regularization to ensure that these relationships do not interfere.
 
 When the project is finished, it will be difficult or impossible to establish
 a causal relationship between our predictor variables and response variables.
-K-means clustering as a framework only shows association between variables,
-not causation or even direct correlation. This project will not make strong
-claims that one variable causes another, it will only demonstrate that two 
-variables are related in some way.
+Regression and random forests only show association between variables,not 
+causation or even direct correlation. This project will not make strong claims 
+that one variable causes another, it will only demonstrate that two variables 
+are related in some way.
 
 # References  
 
