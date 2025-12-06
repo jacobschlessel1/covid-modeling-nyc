@@ -1,0 +1,22 @@
+---
+title: "Data Cleaning"
+format: html
+jupyter: python3
+---
+
+
+# Reading data into dataframes
+
+```{python}
+import pandas as pd
+
+# Path to data folder 
+DATA_PATH = "../data/"
+
+# Load datasets
+cases = pd.read_csv(DATA_PATH + "caserate-by-modzcta.csv")
+coverage = pd.read_csv(DATA_PATH + "coverage-by-modzcta-allages.csv")
+hospital = pd.read_csv(DATA_PATH + "hospital_20251023.csv")
+hosp_rate = pd.read_csv(DATA_PATH + "hosprate-by-modzcta.csv")
+```
+
