@@ -25,6 +25,8 @@ Notes:
     - Need to use period after vaccinations were widely available
     - Outcome data (death count/rate) will be the maximum observed between 
     9/2023 and 2/2024
+    - Outcome variable will be hospitalization rate because there is too 
+    much missing data for death rate
 
 # Merging data
 
@@ -49,7 +51,8 @@ cases["week_ending"] = pd.to_datetime(cases["week_ending"], format="%m/%d/%Y")
 start = pd.Timestamp("2023-09-16")
 end   = pd.Timestamp("2024-02-24")
 
-cases_window = cases[(cases["week_ending"] >= start) & (cases["week_ending"] <= end)]
+cases_window = cases[(cases["week_ending"] >= start) & 
+    (cases["week_ending"] <= end)]
 
 # All columns that start with CASERATE_
 caserate_cols = [c for c in cases_window.columns if c.startswith("CASERATE_")]
@@ -81,4 +84,57 @@ max_cases["zip"] = max_cases["zip"].astype(str)
 zip_info = zip_info.merge(max_cases, on="zip", how="left")
 ```
 
-## Merging 
+## Merging hospitalization rate data
+
+```{python}
+hosp_rate["date"] = pd.to_datetime(hosp_rate["date"], format="%m/%Y")
+
+# Filter rows within window
+hosp_window = hosp_rate[(hosp_rate["date"] >= start) & (hosp_rate["date"] <= end)]
+
+
+# Identify hospitalization ZIP columns (HOSPRATE_#####)
+hosprate_cols = [c for c in hosp_window.columns if c.startswith("HOSPRATE_")]
+
+# Keep only columns for zip codes
+zip_hosprate_cols = [
+    c for c in hosprate_cols
+    if c.replace("HOSPRATE_", "").isdigit()
+    and len(c.replace("HOSPRATE_", "")) == 5
+]
+
+# Compute max hospitalization rate per ZIP
+max_hosp_by_col = hosp_window[zip_hosprate_cols].max(axis=0, skipna=True)
+
+# Create dataframe
+max_hosp = max_hosp_by_col.reset_index()
+max_hosp.columns = ["col", "max_hosprate"]
+
+# Extract ZIP
+max_hosp["zip"] = max_hosp["col"].str.replace("HOSPRATE_", "", regex=False)
+
+# Keep only needed columns
+max_hosp = max_hosp[["zip", "max_hosprate"]]
+
+# Merge into zip_info
+zip_info["zip"] = zip_info["zip"].astype(str)
+max_hosp["zip"] = max_hosp["zip"].astype(str)
+
+zip_info = zip_info.merge(max_hosp, on="zip", how="left")
+```
+
+```{python}
+cols = [
+    "max_caserate",
+    "max_hosprate"
+]
+
+for col in cols:
+    missing_count = zip_info[col].isna().sum()
+    missing_prop  = zip_info[col].isna().mean()
+    
+    print(f"{col}:")
+    print(f"  Missing count: {missing_count}")
+    print(f"  Missing proportion: {missing_prop:.4f}\n")
+
+```
