@@ -321,7 +321,7 @@ zip_info.head()
 
 
 
-# Multiple Imputation
+# Drop rows with missing hopsitalzation rates (only 12 observations)
 
 ```{python}
 # Count missing values per column
@@ -339,4 +339,11 @@ missing_summary = pd.DataFrame({
 missing_summary.head()
 ```
 
+```{python}
+# Drop rows with missing hosp_rate
+zip_info = zip_info.dropna(subset=["max_hosprate"])
+
+# Save to a feather
+zip_info.to_feather("zip_info_clean.feather")
+```
 
