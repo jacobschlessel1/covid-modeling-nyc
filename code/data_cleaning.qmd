@@ -123,18 +123,220 @@ max_hosp["zip"] = max_hosp["zip"].astype(str)
 zip_info = zip_info.merge(max_hosp, on="zip", how="left")
 ```
 
+
+## Merging 2022 Census data
 ```{python}
-cols = [
-    "max_caserate",
-    "max_hosprate"
+from census import Census
+from us import states
+import os
+import io
+
+api_key = '938f22f0804796eb423f27d208da78e212cea671'
+c = Census(api_key)
+
+# Important variables 
+ACS_VARIABLES = {
+    # Population totals
+    "B01001_001E": "total_population",
+
+    # Race & Ethnicity 
+    "B02001_002E": "white_population",
+    "B02001_003E": "black_population",
+    "B02001_005E": "asian_population",
+
+    # Age 65+ (male) 
+    "B01001_020E": "male_65_66",
+    "B01001_021E": "male_67_69",
+    "B01001_022E": "male_70_74",
+    "B01001_023E": "male_75_79",
+    "B01001_024E": "male_80_84",
+    "B01001_025E": "male_85_plus",
+
+    # Age 65+ (female) 
+    "B01001_044E": "female_65_66",
+    "B01001_045E": "female_67_69",
+    "B01001_046E": "female_70_74",
+    "B01001_047E": "female_75_79",
+    "B01001_048E": "female_80_84",
+    "B01001_049E": "female_85_plus",
+
+    # Education 
+    "B15003_017E": "hs_graduate",
+    "B15003_022E": "bachelors_degree",
+    "B15003_025E": "graduate_degree",
+
+    # Income/housing
+    "B19013_001E": "median_household_income",
+    "B25077_001E": "median_home_value",
+
+    # Employment
+    "B23025_002E": "labor_force",
+    "B23025_003E": "employed",
+    "B23025_005E": "unemployed",
+
+    # Transportation
+    "B08126_004E": "public_transit_commuters",
+
+    # Health Insurance
+    "B27010_017E": "uninsured_age_18_34",
+    "B27010_033E": "uninsured_age_35_64",
+    "B27010_050E": "uninsured_age_65_plus"
+}
+
+
+# Convert all zip codes to strings
+zips = set(zip_info["zip"].dropna().astype(str))
+
+# Request the ACS data from 2022
+acs_data = c.acs5.get(
+  list(ACS_VARIABLES.keys()),
+  {'for': f'zip code tabulation area:{",".join(zips)}'}, year=2022
+)
+
+# Convert to a dataframe and rename columns
+df_acs = pd.DataFrame(acs_data)
+df_acs.rename(columns=ACS_VARIABLES, inplace=True)
+df_acs.rename(columns={"zip code tabulation area": "zip_code"}, inplace=True)
+
+# Clean column names to match our desired format
+df_acs.columns = (
+  df_acs.columns
+  .str.lower()
+  .str.replace("’","")
+  .str.replace(" ", "_")
+)
+```
+
+### Changing variables to rates instead of counts
+```{python}
+import numpy as np
+import pandas as pd
+
+acs = df_acs.copy()
+
+#Ensure numeric types
+numeric_cols = [
+    "total_population",
+    "white_population", "black_population", "asian_population", 
+    "male_65_66", "male_67_69", "male_70_74", "male_75_79", "male_80_84", "male_85_plus",
+    "female_65_66", "female_67_69", "female_70_74", "female_75_79", "female_80_84", "female_85_plus",
+    "hs_graduate", "bachelors_degree", "graduate_degree",
+    "labor_force", "employed", "unemployed",
+    "public_transit_commuters",
+    "uninsured_age_18_34", "uninsured_age_35_64", "uninsured_age_65_plus"
 ]
 
-for col in cols:
-    missing_count = zip_info[col].isna().sum()
-    missing_prop  = zip_info[col].isna().mean()
-    
-    print(f"{col}:")
-    print(f"  Missing count: {missing_count}")
-    print(f"  Missing proportion: {missing_prop:.4f}\n")
+for col in numeric_cols:
+    if col in acs.columns:
+        acs[col] = pd.to_numeric(acs[col], errors="coerce")
 
+# Race
+acs["pct_white"]    = acs["white_population"]    / acs["total_population"]
+acs["pct_black"]    = acs["black_population"]    / acs["total_population"]
+acs["pct_asian"]    = acs["asian_population"]    / acs["total_population"]
+
+# Age
+age_65plus_cols = [
+    "male_65_66", "male_67_69", "male_70_74",
+    "male_75_79", "male_80_84", "male_85_plus",
+    "female_65_66", "female_67_69", "female_70_74",
+    "female_75_79", "female_80_84", "female_85_plus",
+]
+
+acs["pop_65plus"]   = acs[age_65plus_cols].sum(axis=1)
+acs["pct_65plus"]   = acs["pop_65plus"] / acs["total_population"]
+
+# Education
+acs["pct_hs_grad"] = acs["hs_graduate"]       / acs["total_population"]
+acs["pct_bachelors"] = acs["bachelors_degree"]  / acs["total_population"]
+acs["pct_grad_degree"] = acs["graduate_degree"]   / acs["total_population"]
+
+
+# Employment
+acs["employment_rate"]   = acs["employed"]   / acs["labor_force"]
+acs["unemployment_rate"] = acs["unemployed"] / acs["labor_force"]
+
+# Public transit
+acs["pct_public_transit"] = acs["public_transit_commuters"] / acs["employed"]
+
+# Uninsured
+acs["uninsured_total"] = (
+    acs["uninsured_age_18_34"] +
+    acs["uninsured_age_35_64"] +
+    acs["uninsured_age_65_plus"]
+)
+
+acs["pct_uninsured"] = acs["uninsured_total"] / acs["total_population"]
+
+# Protect against division by 0
+rate_cols = [
+    "pct_white", "pct_black", "pct_asian", 
+    "pct_65plus",
+    "pct_hs_grad", "pct_bachelors", "pct_grad_degree", 
+    "employment_rate", "unemployment_rate",
+    "pct_public_transit",
+    "pct_uninsured",
+]
+
+acs[rate_cols] = acs[rate_cols].replace([np.inf, -np.inf], np.nan)
 ```
+
+```{python}
+# Keep these columns
+census_cols = [
+    "pct_white", "pct_black", "pct_asian", 
+    "pct_65plus",
+    "pct_hs_grad", "pct_bachelors", "pct_grad_degree",
+    "employment_rate", "unemployment_rate",
+    "pct_public_transit",
+    "pct_uninsured",
+    "median_household_income",
+    "median_home_value",
+    "zip_code"
+]
+
+# Create the new dataframe
+census = acs[census_cols].copy()
+
+# Preview
+census.head()
+```
+
+
+### Merging the data
+
+```{python}
+# Rename zip_code to zip
+census = census.rename(columns={"zip_code": "zip"})  
+
+# Ensure both are strings so merge behaves correctly
+census["zip"] = census["zip"].astype(str)
+zip_info["zip"] = zip_info["zip"].astype(str)
+
+# Merge census variables into zip_info
+zip_info = zip_info.merge(census, on="zip", how="left")
+
+zip_info.head()
+```
+
+
+
+# Multiple Imputation
+
+```{python}
+# Count missing values per column
+missing_counts = zip_info.isna().sum()
+
+# Percentage missing per column
+missing_percent = (zip_info.isna().sum() / len(zip_info)) * 100
+
+# Combine into a single readable table
+missing_summary = pd.DataFrame({
+    "missing_count": missing_counts,
+    "missing_percent": missing_percent.round(2)
+})
+
+missing_summary.head()
+```
+
+
