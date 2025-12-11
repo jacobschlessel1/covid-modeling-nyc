@@ -23,8 +23,7 @@ hosp_rate = pd.read_csv(DATA_PATH + "hosprate-by-modzcta.csv")
 Notes:
 - Time period is 2023 
     - Need to use period after vaccinations were widely available
-    - Outcome data (death count/rate) will be the maximum observed between 
-    9/2023 and 2/2024
+    - Outcome data will be the maximum observed between 9/2023 and 2/2024
     - Outcome variable will be hospitalization rate because there is too 
     much missing data for death rate
 
@@ -140,7 +139,7 @@ ACS_VARIABLES = {
     "B01001_001E": "total_population",
 
     # Race & Ethnicity 
-    "B02001_002E": "white_population",
+    "B03003_003E": "hispanic_population",
     "B02001_003E": "black_population",
     "B02001_005E": "asian_population",
 
@@ -217,7 +216,7 @@ acs = df_acs.copy()
 #Ensure numeric types
 numeric_cols = [
     "total_population",
-    "white_population", "black_population", "asian_population", 
+    "hispanic_population", "black_population", "asian_population", 
     "male_65_66", "male_67_69", "male_70_74", "male_75_79", "male_80_84", "male_85_plus",
     "female_65_66", "female_67_69", "female_70_74", "female_75_79", "female_80_84", "female_85_plus",
     "hs_graduate", "bachelors_degree", "graduate_degree",
@@ -231,7 +230,7 @@ for col in numeric_cols:
         acs[col] = pd.to_numeric(acs[col], errors="coerce")
 
 # Race
-acs["pct_white"]    = acs["white_population"]    / acs["total_population"]
+acs["pct_hispanic"] = acs["hispanic_population"] / acs["total_population"]
 acs["pct_black"]    = acs["black_population"]    / acs["total_population"]
 acs["pct_asian"]    = acs["asian_population"]    / acs["total_population"]
 
@@ -270,7 +269,7 @@ acs["pct_uninsured"] = acs["uninsured_total"] / acs["total_population"]
 
 # Protect against division by 0
 rate_cols = [
-    "pct_white", "pct_black", "pct_asian", 
+    "pct_hispanic", "pct_black", "pct_asian", 
     "pct_65plus",
     "pct_hs_grad", "pct_bachelors", "pct_grad_degree", 
     "employment_rate", "unemployment_rate",
@@ -284,7 +283,7 @@ acs[rate_cols] = acs[rate_cols].replace([np.inf, -np.inf], np.nan)
 ```{python}
 # Keep these columns
 census_cols = [
-    "pct_white", "pct_black", "pct_asian", 
+    "pct_hispanic", "pct_black", "pct_asian", 
     "pct_65plus",
     "pct_hs_grad", "pct_bachelors", "pct_grad_degree",
     "employment_rate", "unemployment_rate",
@@ -338,6 +337,7 @@ missing_summary = pd.DataFrame({
 
 missing_summary.head()
 ```
+
 
 ```{python}
 # Drop rows with missing hosp_rate
