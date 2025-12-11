@@ -3,6 +3,7 @@ title: "Geocoding"
 format: html
 jupyter: python3
 ---
+# Read in data
 
 ```{python}
 import pandas as pd
@@ -13,10 +14,11 @@ cases = pd.read_csv("../data/caserate-by-modzcta.csv")
 ```
 
 
+# Caserate Animation
+
 ```{python}
 import re
 import requests
-import pandas as pd
 import numpy as np
 import plotly.express as px
 
@@ -158,3 +160,49 @@ if fig.frames:
 fig.show()
 # fig.write_html("figs/nyc_covid_animation.html")
 ```
+
+# Spatial Relationship Between Cases, Hospitalizations, and Socioeconomics
+
+```{python}
+import geopandas as gpd
+import matplotlib.pyplot as plt
+
+# Ensure zip is a string
+df["zip"] = df["zip"].astype(str).str.zfill(5)
+
+
+nyc = gpd.read_file(url)
+
+# Clean modzcta -> zip as 5-digit string
+if np.issubdtype(nyc["modzcta"].dtype, np.number):
+    nyc["zip"] = nyc["modzcta"].astype(int).astype(str).str.zfill(5)
+else:
+    nyc["zip"] = nyc["modzcta"].astype(str).str.zfill(5)
+
+# Merge data onto shapes
+gdf = nyc.merge(df, on="zip", how="left")
+
+
+# Plotting
+fig, ax = plt.subplots(figsize=(8, 8))
+
+# Plot polygons shaded by median_household_income
+gdf.plot(
+    column="median_household_income",
+    cmap="Greens",            
+edgecolor="black",
+    linewidth=0.2,
+    legend=True,
+    ax=ax
+)
+
+ax.set_axis_off()
+ax.set_title("NYC Median Household Income by ZIP (MODZCTA)", fontsize=14)
+plt.tight_layout()
+plt.show()
+
+# fig.savefig("figs/median_income_map.png", dpi=300, bbox_inches="tight")
+```
+
+
+
