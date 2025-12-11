@@ -9,7 +9,6 @@ jupyter: python3
 import pandas as pd
 
 df = pd.read_feather("../data/zip_info_clean.feather")
-df.columns
 cases = pd.read_csv("../data/caserate-by-modzcta.csv")
 ```
 
@@ -203,6 +202,53 @@ plt.show()
 
 # fig.savefig("figs/median_income_map.png", dpi=300, bbox_inches="tight")
 ```
+
+```{python}
+fig, ax = plt.subplots(figsize=(8, 8))
+
+gdf.plot(
+    column="max_hosprate",     # <-- NEW VARIABLE
+    cmap="Reds",               # light = low case rate, dark = high case rate
+    edgecolor="black",
+    linewidth=0.2,
+    legend=True,
+    ax=ax
+)
+
+ax.set_axis_off()
+ax.set_title("NYC Maximum COVID Hospitalization Rate by Zipcode", 
+fontsize=14)
+plt.tight_layout()
+plt.show()
+
+
+# fig.savefig("figs/max_caserate_map.png", dpi=300, bbox_inches='tight')
+```
+
+```{python}
+fig, ax = plt.subplots(figsize=(8, 8))
+
+gdf.plot(
+    column="total_population",     # <-- NEW VARIABLE
+    cmap="Blues",               # light = low case rate, dark = high case rate
+    edgecolor="black",
+    linewidth=0.2,
+    legend=True,
+    ax=ax
+)
+
+ax.set_axis_off()
+ax.set_title("NYC Population by ZIP)", fontsize=14)
+plt.tight_layout()
+plt.show()
+# fig.savefig("figs/total_population_map.png", dpi=300, bbox_inches='tight')
+```
+
+
+
+
+
+
 
 
 
