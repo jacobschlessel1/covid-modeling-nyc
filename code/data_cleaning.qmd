@@ -209,7 +209,6 @@ df_acs.columns = (
 ### Changing variables to rates instead of counts
 ```{python}
 import numpy as np
-import pandas as pd
 
 acs = df_acs.copy()
 
@@ -291,7 +290,7 @@ census_cols = [
     "pct_uninsured",
     "median_household_income",
     "median_home_value",
-    "zip_code"
+    "zip_code", "total_population"
 ]
 
 # Create the new dataframe
@@ -318,7 +317,49 @@ zip_info = zip_info.merge(census, on="zip", how="left")
 zip_info.head()
 ```
 
+# Calculate population density of each zipcode
 
+```{python}
+import geopandas as gpd
+
+# ensure zip is a string
+zip_info["zip"] = zip_info["zip"].astype(str).str.zfill(5)
+
+# -Load zip geometry
+url = "https://data.cityofnewyork.us/resource/pri4-ifjk.geojson"
+nyc = gpd.read_file(url)
+
+# Clean up modzcta -> zip
+nyc["zip"] = nyc["modzcta"].astype(int).astype(str).str.zfill(5)
+
+# Merge ZIP shapes to zip_info
+gdf = nyc.merge(zip_info, on="zip", how="left")
+
+# Reproject to make area meaningful
+gdf = gdf.to_crs(3857)     # Web Mercator (meters)
+
+# Compute polygon area in square miles
+gdf["area_m2"] = gdf.geometry.area
+m2_to_mi2 = 0.000000386102
+gdf["area_sqmi"] = gdf["area_m2"] * m2_to_mi2
+
+# Compute population density
+gdf["pop_density"] = gdf["POP_DENOMINATOR"] / gdf["area_sqmi"]
+
+# Merge pop_density into zip_info
+zip_info = zip_info.merge(
+    gdf[["zip", "pop_density"]],
+    on="zip",
+    how="left"
+)
+
+zip_info = zip_info.drop(columns=["POP_DENOMINATOR"])
+```
+
+
+```{python}
+zip_info.head()
+```
 
 # Drop rows with missing hopsitalzation rates (only 12 observations)
 
