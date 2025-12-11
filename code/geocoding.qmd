@@ -1,0 +1,160 @@
+---
+title: "Geocoding"
+format: html
+jupyter: python3
+---
+
+```{python}
+import pandas as pd
+
+df = pd.read_feather("../data/zip_info_clean.feather")
+df.columns
+cases = pd.read_csv("../data/caserate-by-modzcta.csv")
+```
+
+
+```{python}
+import re
+import requests
+import pandas as pd
+import numpy as np
+import plotly.express as px
+
+# Parse dates
+cases["week_ending"] = pd.to_datetime(cases["week_ending"])
+
+# Keep June 2023 – June 2024
+mask = (cases["week_ending"] >= "2023-06-01") & (cases["week_ending"] <= "2024-06-30")
+cases_sub = cases.loc[mask].copy()
+
+# Extraxt zip columns
+zip_cols = [c for c in cases_sub.columns if re.match(r"CASERATE_\d{5}", c)]
+
+# Wide -> long
+df_long = cases_sub.melt(
+    id_vars="week_ending",
+    value_vars=zip_cols,
+    var_name="zip_col",
+    value_name="caserate"
+)
+
+# Extract 5-digit ZIP
+df_long["zip"] = df_long["zip_col"].str.replace("CASERATE_", "", regex=False)
+
+# Load NYC modzcta geojson and collect zips
+
+url = "https://data.cityofnewyork.us/resource/pri4-ifjk.geojson"
+geojson = requests.get(url).json()
+
+all_zips = set()
+for feat in geojson["features"]:
+    mz = feat["properties"]["modzcta"]
+    if mz is not None:
+        # normalize to 5-digit string
+        z = str(int(mz)).zfill(5)
+        feat["properties"]["modzcta"] = z
+        all_zips.add(z)
+
+all_zips = sorted(all_zips)
+
+# Build week x zip grid, merge data
+
+weeks = sorted(df_long["week_ending"].unique())
+
+# Full cartesian product: every week × every MODZCTA zip
+grid = (
+    pd.MultiIndex
+    .from_product([weeks, all_zips], names=["week_ending", "zip"])
+    .to_frame(index=False)
+)
+
+# Merge case data onto full grid
+df_full = grid.merge(
+    df_long[["week_ending", "zip", "caserate"]],
+    on=["week_ending", "zip"],
+    how="left"
+)
+
+# String version of week for animation frames
+df_full["week_ending_str"] = df_full["week_ending"].dt.strftime("%Y-%m-%d")
+
+print("Full grid shape (weeks × all MODZCTAs):", df_full.shape)
+print(df_full.head())
+
+# Colors and missing values
+
+# Only use non-missing values to define the color scale
+valid = df_full["caserate"].dropna()
+vmin = valid.min()
+vmax = valid.max()
+print("Global caserate range:", vmin, "to", vmax)
+
+# Sentinel value for missing caserates so polygons are still drawn
+sentinel = vmin - 1
+
+# Fill NaNs to stop flickering on animation
+df_full["caserate_plot"] = df_full["caserate"].fillna(sentinel)
+
+# Build animation
+
+fig = px.choropleth_mapbox(
+    df_full,
+    geojson=geojson,
+    locations="zip",                        
+    featureidkey="properties.modzcta",      
+    color="caserate_plot",                  
+    color_continuous_scale="Reds",
+    range_color=(vmin, vmax),               # constant legend 
+    mapbox_style="carto-positron",
+    zoom=8.4,                               # zoomed out so all of NYC fits
+    center={"lat": 40.70, "lon": -73.97},
+    opacity=0.75,
+    animation_frame="week_ending_str",
+    hover_name="zip",
+    labels={"caserate_plot": "Case rate"}
+)
+
+# Add ZIP outlines so polygons are always visible
+fig.update_traces(marker_line_color="black", marker_line_width=0.3)
+
+fig.update_layout(
+    title="NYC COVID-19 Case Rates by MODZCTA (Weekly)",
+    title_x=0.5,
+    margin={"r": 0, "t": 60, "l": 0, "b": 100}
+)
+
+
+# Change annotation on each frame to show the week  below the map
+for frame in fig.frames:
+    week = frame.name  
+    frame.layout = dict(
+        annotations=[
+            dict(
+                text=f"<b>Week Ending: {week}</b>",
+                x=0.5, y=-0.12,
+                xref="paper", yref="paper",
+                showarrow=False,
+                font=dict(size=18)
+            )
+        ]
+    )
+
+# Add the same annotation to the initial layout so the first frame shows it
+if fig.frames:
+    first_week = fig.frames[0].name
+    fig.update_layout(
+        annotations=[
+            dict(
+                text=f"<b>Week Ending: {first_week}</b>",
+                x=0.5, y=-0.12,
+                xref="paper", yref="paper",
+                showarrow=False,
+                font=dict(size=18)
+            )
+        ]
+    )
+
+
+fig.show()
+# fig.write_html("figs/nyc_covid_animation.html")
+```
