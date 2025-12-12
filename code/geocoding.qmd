@@ -12,6 +12,22 @@ df = pd.read_feather("../data/zip_info_clean.feather")
 cases = pd.read_csv("../data/caserate-by-modzcta.csv")
 ```
 
+# Exploratory Data Analysis
+
+```{python}
+import matplotlib.pyplot as plt
+
+q75 = df["max_hosprate"].quantile(0.75)
+
+plt.figure()
+plt.hist(df["max_hosprate"].dropna(), bins=30)
+plt.xlabel("Max Hospitalization Rate")
+plt.ylabel("Number of ZIP Codes")
+plt.title("Distribution of Max Hospitalization Rate")
+plt.savefig("../presentation/figs/max_hosprate_hist.png", dpi=300)
+plt.show()
+```
+
 
 # Caserate Animation
 
@@ -157,7 +173,12 @@ if fig.frames:
 
 
 fig.show()
-# fig.write_html("figs/nyc_covid_animation.html")
+```
+
+```{python}
+import plotly.io as pio
+
+pio.write_html(fig, file="../presentation/figs/animation.html", auto_play=True)
 ```
 
 # Spatial Relationship Between Cases, Hospitalizations, and Socioeconomics
@@ -200,7 +221,8 @@ ax.set_title("NYC Median Household Income by ZIP (MODZCTA)", fontsize=14)
 plt.tight_layout()
 plt.show()
 
-# fig.savefig("figs/median_income_map.png", dpi=300, bbox_inches="tight")
+fig.savefig("../presentation/figs/wealth_map.png", dpi=300, bbox_inches="tight")
+
 ```
 
 ```{python}
@@ -222,7 +244,7 @@ plt.tight_layout()
 plt.show()
 
 
-# fig.savefig("figs/max_caserate_map.png", dpi=300, bbox_inches='tight')
+fig.savefig("../presentation/figs/caserate.png", dpi=300, bbox_inches="tight")
 ```
 
 ```{python}
@@ -241,7 +263,7 @@ ax.set_axis_off()
 ax.set_title("NYC Population by ZIP)", fontsize=14)
 plt.tight_layout()
 plt.show()
-# fig.savefig("figs/total_population_map.png", dpi=300, bbox_inches='tight')
+fig.savefig("../presentation/figs/population.png", dpi=300, bbox_inches="tight")
 ```
 
 
@@ -262,8 +284,10 @@ df["high_hosp"] = (df["max_hosprate"] >= threshold).astype(int)
 # Predictors
 drop_cols = ["zip", "max_hosprate", "max_caserate", "high_hosp",
     "COUNT_BIVALENT_ADDITIONAL_CUMULATIVE", "COUNT_1PLUS_CUMULATIVE", 
-    "COUNT_PARTIALLY_CUMULATIVE", "PERC_ADDITIONAL", "COUNT_ADDITIONAL_CUMULATIVE", "PERC_BIVALENT_ADDITIONAL", 
-    "COUNT_FULLY_CUMULATIVE", "PERC_1PLUS", "PERC_PARTIALLY"]
+    "COUNT_PARTIALLY_CUMULATIVE", "PERC_ADDITIONAL", 
+    "COUNT_ADDITIONAL_CUMULATIVE", "PERC_BIVALENT_ADDITIONAL", 
+    "COUNT_FULLY_CUMULATIVE", "PERC_1PLUS", "PERC_PARTIALLY", 
+    "employment_rate", "total_population"]
 predictors = [col for col in df.columns if col not in drop_cols]
 X = df[predictors]
 y = df["high_hosp"]
@@ -432,5 +456,4 @@ display_html(
 
 # Save combined side-by-side SHAP tables for slideshow: open("figs/
 # shap_side_by_side.html", "w").write(html_block)
-
 ```
