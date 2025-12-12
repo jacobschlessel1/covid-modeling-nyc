@@ -1,0 +1,65 @@
+---
+title: "Analyzing and Modeling COVID-19 in NYC"
+author: "Jacob Schlessel"
+format: revealjs
+theme: simple
+editor: visual
+---
+
+
+## Project Motivation
+- Why model ZIP-level COVID-19 risk?
+- What real-world problem are you addressing?
+- Who benefits from this analysis?
+
+---
+
+## Scientific Context
+- Prior research on socioeconomic determinants of COVID-19
+- Known disparities across ZIP codes
+- Why regression and modeling matter here
+
+---
+
+## Data Sources
+- NYC Department of Health case, hospitalization, vaccination data
+- ACS Census variables (race, housing, education, income, etc.)
+- Geospatial ZIP shapes
+- Any preprocessing steps worth noting
+
+---
+
+## Exploratory Data Analysis
+- Summary statistics
+- Correlations
+- Missingness patterns
+- Maps or distributions
+- Observed patterns motivating your modeling choices
+
+---
+
+## Results of Modeling
+- Regression results (key coefficients)
+- Model performance metrics
+- Interpretation of statistically significant predictors
+- Sensitivity checks (e.g., imputation vs. dropping)
+
+---
+
+## Feature Importance
+- SHAP value plot
+- Most influential predictors
+- Practical interpretation: which variables move risk the most?
+
+---
+
+## Limitations
+- Issues with outcome variable
+
+---
+
+## References
+- Data sources
+- Academic literature
+- Any methodology references
+
