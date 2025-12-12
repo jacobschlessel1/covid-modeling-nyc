@@ -2,10 +2,51 @@
 title: "Analyzing and Modeling COVID-19 in NYC"
 author: "Jacob Schlessel"
 format: revealjs
-theme: simple
-editor: visual
----
+include-in-header:
+  - text: |
+      <style>
+      /* Light blue slide background */
+      .reveal {
+        background: #e9f2fb;
+      }
 
+      /* Left align by default */
+      .reveal .slides section {
+        text-align: left;
+        padding-left: 60px;
+        padding-right: 60px;
+      }
+
+      /* Body text */
+      .reveal section {
+        color: #1d3557;
+        font-size: 28px;
+      }
+
+      /* Headings */
+      .reveal h1, .reveal h2, .reveal h3 {
+        color: #1b4f72;
+        font-weight: 700;
+      }
+
+      /* Title slide only */
+      .reveal h1.title {
+        text-align: center;
+      }
+
+      /* Optional utility class */
+      .center {
+        text-align: center;
+      }
+
+      /* Captions */
+      .caption {
+        font-style: italic;
+        color: #355c7d;
+        margin-top: 10px;
+      }
+      </style>
+---
 
 ## Project Motivation
 - Why model ZIP-level COVID-19 risk?
@@ -38,13 +79,21 @@ editor: visual
 
 ---
 
-## COVID-19 Surges
+## COVID-19 Case Rate Animation
+::: {.scrollable}
 
-<iframe src="figs/animation.html" width="900" height="600" style="border:none;"></iframe>
+<iframe src="figs/animation.html"
+        width="100%"
+        height="520"
+        style="border:none;">
+</iframe>
 
-<p style="text-align:center; font-style:italic;">
+<p class="caption">
 Weekly COVID-19 case rates by NYC MODZCTA (June 2023–June 2024)
 </p>
+
+:::
+
 
 
 ## Results of Modeling
