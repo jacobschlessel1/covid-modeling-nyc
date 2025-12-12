@@ -38,6 +38,15 @@ editor: visual
 
 ---
 
+## COVID-19 Surges
+
+<iframe src="figs/animation.html" width="900" height="600" style="border:none;"></iframe>
+
+<p style="text-align:center; font-style:italic;">
+Weekly COVID-19 case rates by NYC MODZCTA (June 2023–June 2024)
+</p>
+
+
 ## Results of Modeling
 - Regression results (key coefficients)
 - Model performance metrics
