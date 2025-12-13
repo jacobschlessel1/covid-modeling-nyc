@@ -1,6 +1,7 @@
 ---
 title: "Analyzing and Modeling COVID-19 in NYC"
 author: "Jacob Schlessel"
+bibliography: ../references.bib
 format: revealjs
 include-in-header:
   - text: |
@@ -21,6 +22,10 @@ include-in-header:
       .reveal section {
         color: #1d3557;
         font-size: 28px;
+
+        /* Scrollable */
+        overflow-y: auto !important;
+        max-height: 100vh;
       }
 
       /* Headings */
@@ -29,17 +34,10 @@ include-in-header:
         font-weight: 700;
       }
 
-      /* Title slide only */
-      .reveal h1.title {
-        text-align: center;
-      }
-
-      /* Optional utility class */
       .center {
         text-align: center;
       }
 
-      /* Captions */
       .caption {
         font-style: italic;
         color: #355c7d;
@@ -48,36 +46,144 @@ include-in-header:
       </style>
 ---
 
+
+
+
 ## Project Motivation
-- Why model ZIP-level COVID-19 risk?
-- What real-world problem are you addressing?
-- Who benefits from this analysis?
+- Understanding factors that impact COVID-19 outcomes is important in 
+forecasting future case surges and predict which areas will be most affected
+- Important to identify strucutral inequities in the healthcare system
+- Need to justify financial investment and policy choices to improve 
+COVID outcomes in severely affected areas
 
 ---
 
 ## Scientific Context
-- Prior research on socioeconomic determinants of COVID-19
-- Known disparities across ZIP codes
-- Why regression and modeling matter here
+- Lots of research has been conducted examining the relationship between 
+socioeconomic status and COVID infection rates, hospitalization rates, 
+death rates, and long-term outcomes of illness
+- Analysis of first 3 COVID waves in Spain (2020-21): lower income 
+municipalities had worse outcomes in terms of hospitalizations and deaths 
+[@sciencedirect2022]
+- A meta-analysis of 95 published COVID studies found that early-pandemic 
+COVID mortality was higher in socially disadvantaged areas around the 
+world (measured by income, education, unemployment, and more) in 86/95 
+studies, with the rest showing mixed results [@fernandezsocioeconomic]
+- Early pandemic research of NYC showed that non-white communities had 
+higher COVID mortality rates, with Hispanic and Asian communities being 
+especially impacted [@friedmannyc]
+  - Acknowledge other factors also contributed to mortality - age 
+  composition, education, and more
 
 ---
 
 ## Data Sources
-- NYC Department of Health case, hospitalization, vaccination data
-- ACS Census variables (race, housing, education, income, etc.)
-- Geospatial ZIP shapes
-- Any preprocessing steps worth noting
+
+- Source 1: nyc.gov Public COVID Datasets
+  - Contains time-series data for cases, hospitalizations, deaths, and more
+  - Organized by age, race, borough, zipcode, 
+  - Contains data from 2020-2024
+- Source 2: nyc.gov COVID Vaccination Data
+  - Provides data about vaccination coverage by age, gender, race, borough,
+  zipcode, and more
+  - Breaks down vaccination status by number of boosters received, 
+  completion of vaccine series, partially vaccinated, etc.
+- Source 3: ACS Census Data
+ - Same dataset used for midterm project
+ - Contains socioeconomic data, data about population composition, and 
+ other relevant miscellaneous variables
+
+---
+
+## Project Overview
+- Goal: predict severity of COVID-19 surges in NYC zipcodes
+- Outcome variable: Highest weekly hospitalization rate observed during 
+surge period (`max_hosprate`)
+- Analyze the COVID surge of winter 2023 (9/2023 to 2/2024)
+  - Period when vaccines were widely available and mandated for many jobs
+- Uses pre-surge socioeconomic data (2022 census, 9/2023 vaccinations )
+
+--- 
+
+## Variables 
+
+The following variables were used in modeling, measured for each zip code:
+
+**Vaccinations**
+- `PERC_FULLY` = % of zipcode that received full vaccination  
+  series
+
+**Population composition**
+- `pct_hispanic` = % who is Hipsanic  
+- `pct_black` = % who is black  
+- `pct_asian` = % who is Asian  
+- `pct_65plus` = % of population 65 years or older  
+- `pct_hs_grad` = % of population who graduated highschool  
+- `pct_bachelors` = % of population with a bachelor's degree  
+- `pct_grad_degree` = % of population with a graduate degree  
+- `pop_density` = number of residents per square mile  
+
+**Economic variables**
+- `unemployment_rate` = % of people looking for jobs who are unemployed  
+- `median_household_income`: median household income of households in the  
+  zip code area  
+- `median_home_value`: median home value of homes in the zip code area  
+
+**Other variables**
+- `pct_uninsured`: % of population without health insurance  
+- `pct_public_transit` % of population who takes public transit to work
 
 ---
 
 ## Exploratory Data Analysis
-- Summary statistics
-- Correlations
-- Missingness patterns
-- Maps or distributions
-- Observed patterns motivating your modeling choices
+
+::: {.scrollable .center}
+
+![](figs/scatterplots.png){width=85%}
+
+<p class="caption">
+Scatterplots of Each Predictor Versus Maximum Hospitalization Rate
+</p>
+
+:::
 
 ---
+
+
+## Distribution of Maximum Hospitalization Rates
+
+::: {.center}
+
+![](figs/max_hosprate_hist.png){width=70%}
+
+<p class="caption">
+Distribution of Maximum COVID-19 Hospitalization Rates Across NYC ZIP Codes
+</p>
+
+:::
+
+---
+
+## Spatial Relationships
+
+::: {.columns}
+
+::: {.column width="33%" .center}
+![](figs/wealth_map.png){width=100%}
+:::
+
+::: {.column width="33%" .center}
+![](figs/caserate.png){width=100%}
+:::
+
+::: {.column width="33%" .center}
+![](figs/population.png){width=100%}
+:::
+
+:::
+
+---
+
 
 ## COVID-19 Case Rate Animation
 ::: {.scrollable}
@@ -89,35 +195,71 @@ include-in-header:
 </iframe>
 
 <p class="caption">
-Weekly COVID-19 case rates by NYC MODZCTA (June 2023–June 2024)
+Weekly COVID-19 case rates by NYC Zipcode (June 2023–June 2024)
 </p>
 
 :::
 
+---
 
+## Modeling
 
-## Results of Modeling
-- Regression results (key coefficients)
-- Model performance metrics
-- Interpretation of statistically significant predictors
-- Sensitivity checks (e.g., imputation vs. dropping)
+- Created a binary variable to classify ZIP codes as high or low maximum hospitalization rate  
+  - Upper quartile (highest 25%) classified as high  
+  - Threshold ≈ 56 hospitalizations per 100k  
+- Random Forest captures nonlinear relationships and interactions between variables more effectively than Logistic Regression
+
+### Model Performance Comparison
+
+| Metric    | Random Forest | Logistic Regression |
+|-----------|---------------|---------------------|
+| Accuracy  | 0.805         | 0.659               |
+| Precision | 0.500         | 0.333               |
+| Recall    | 0.625         | 0.750               |
+| F1 Score  | 0.556         | 0.462               |
+| AUC       | 0.856         | 0.780               |
 
 ---
 
 ## Feature Importance
-- SHAP value plot
-- Most influential predictors
-- Practical interpretation: which variables move risk the most?
+
+Mean Absolute SHAP Values from the Random Forest Model:
+
+| Feature                   | Mean Absolute SHAP Value |
+|---------------------------|--------------------------|
+| median_household_income   | 0.0727                   |
+| pct_public_transit | 0.0473            |
+| pct_65plus       | 0.0357                   |
+| median_home_value        | 0.0350                   |
+| pct_asian          | 0.0287                   |
+
+- Income was by far the most significant predictor of maximum weekly 
+hospitalizations during the COVID surge
+- Proportion of older residents was also significant
 
 ---
 
 ## Limitations
-- Issues with outcome variable
+- High potential for errors in hospitalization rate measurements
+- These analyses do not consider post-hospitalization outcomes (deaths, 
+recovery, long COVID)
+- Hard to say if the same features found to be important would also be 
+important in more rural areas
+
+## Conclusion
+- Model performed moderately at classifying high-severity zip codes but did well classifying low-severity zip codes
+- No single variable was a strong predictor of COVID-19 hospitalizations 
+during the winter 23/24 surge period
+- Complex interactions between socioeconomic, population, and economic 
+variables can be used to predict COVID surge severity at the zip code level
+- Findings were mostly consistent with other studies 
+- Including vaccination data in analysis did not have a significant impact 
+on model results
 
 ---
 
 ## References
-- Data sources
-- Academic literature
-- Any methodology references
+
+::: {#refs}
+
 
