@@ -380,8 +380,32 @@ missing_summary
 
 
 ```{python}
-# Drop rows with missing hosp_rate
+# Drop rows with missing hosp_rate, erroroneous home value
 zip_info = zip_info.dropna(subset=["max_hosprate"])
+zip_info = zip_info[zip_info["median_home_value"] >= 0]
+
+#Drop columns not to be included in modeling
+zip_info = zip_info.drop(
+    columns=[
+        "COUNT_BIVALENT_ADDITIONAL_CUMULATIVE",
+        "COUNT_1PLUS_CUMULATIVE",
+        "COUNT_PARTIALLY_CUMULATIVE",
+        "PERC_ADDITIONAL",
+        "COUNT_ADDITIONAL_CUMULATIVE",
+        "PERC_BIVALENT_ADDITIONAL",
+        "COUNT_FULLY_CUMULATIVE",
+        "PERC_1PLUS",
+        "PERC_PARTIALLY"
+    ]
+)
+
+#Fix PERC_FULLY variable to be a proportion
+# Cap values at 100
+zip_info["PERC_FULLY"] = zip_info["PERC_FULLY"].clip(upper=100)
+
+# Convert from percent to proportion
+zip_info["PERC_FULLY"] = zip_info["PERC_FULLY"] / 100
+
 
 # Save to a feather
 zip_info.to_feather("zip_info_clean.feather")
