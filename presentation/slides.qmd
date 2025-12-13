@@ -51,10 +51,11 @@ include-in-header:
 
 ## Project Motivation
 - Understanding factors that impact COVID-19 outcomes is important in 
-forecasting future case surges and predict which areas will be most affected
+forecasting future case surges and predict which areas will be most 
+affected
 - Important to identify strucutral inequities in the healthcare system
-- Need to justify financial investment and policy choices to improve 
-COVID outcomes in severely affected areas
+- Need to justify financial investment and policy choices to improve public
+health outcomes in disadvantaged areas
 
 ---
 
@@ -70,7 +71,8 @@ COVID mortality was higher in socially disadvantaged areas around the
 world (measured by income, education, unemployment, and more) in 86/95 
 studies, with the rest showing mixed results [@fernandezsocioeconomic]
 - Early pandemic research of NYC showed that non-white communities had 
-higher COVID mortality rates, with Hispanic and Asian communities being 
+higher COVID mortality rates, with Hispanic, Asian, and black communities 
+being 
 especially impacted [@friedmannyc]
   - Acknowledge other factors also contributed to mortality - age 
   composition, education, and more
@@ -89,19 +91,19 @@ especially impacted [@friedmannyc]
   - Breaks down vaccination status by number of boosters received, 
   completion of vaccine series, partially vaccinated, etc.
 - Source 3: ACS Census Data
- - Same dataset used for midterm project
- - Contains socioeconomic data, data about population composition, and 
- other relevant miscellaneous variables
+  - Same dataset used for midterm project
+  - Contains socioeconomic data, data about population composition, and 
+  other relevant miscellaneous variables
 
 ---
 
 ## Project Overview
 - Goal: predict severity of COVID-19 surges in NYC zipcodes
-- Outcome variable: Highest weekly hospitalization rate observed during 
-surge period (`max_hosprate`)
 - Analyze the COVID surge of winter 2023 (9/2023 to 2/2024)
   - Period when vaccines were widely available and mandated for many jobs
 - Uses pre-surge socioeconomic data (2022 census, 9/2023 vaccinations )
+- Outcome variable: Highest weekly hospitalization rate observed during 
+surge period (`max_hosprate`)
 
 --- 
 
@@ -204,20 +206,25 @@ Weekly COVID-19 case rates by NYC Zipcode (June 2023–June 2024)
 
 ## Modeling
 
-- Created a binary variable to classify ZIP codes as high or low maximum hospitalization rate  
+- Created a binary variable to classify ZIP codes as high or low maximum 
+hospitalization rate  
   - Upper quartile (highest 25%) classified as high  
   - Threshold ≈ 56 hospitalizations per 100k  
-- Random Forest captures nonlinear relationships and interactions between variables more effectively than Logistic Regression
+- Random Forest captures nonlinear relationships and interactions between
+ variables more effectively than Logistic Regression
 
 ### Model Performance Comparison
 
-| Metric    | Random Forest | Logistic Regression |
+| Metric    | Random Forest | Regularized Logistic Regression |
 |-----------|---------------|---------------------|
-| Accuracy  | 0.805         | 0.659               |
-| Precision | 0.500         | 0.333               |
+| Accuracy  | 0.805         | 0.634               |
+| Precision | 0.500         | 0.316               |
 | Recall    | 0.625         | 0.750               |
-| F1 Score  | 0.556         | 0.462               |
-| AUC       | 0.856         | 0.780               |
+| F1 Score  | 0.556         | 0.444               |
+| AUC       | 0.856         | 0.735               |
+
+- Regularized logistic regression performed poorly at correctly 
+identifying high-severity zip codes (precision = 0.316)
 
 ---
 
@@ -240,11 +247,12 @@ hospitalizations during the COVID surge
 ---
 
 ## Limitations
-- High potential for errors in hospitalization rate measurements
 - These analyses do not consider post-hospitalization outcomes (deaths, 
 recovery, long COVID)
 - Hard to say if the same features found to be important would also be 
 important in more rural areas
+- Relatively small sample size used (n = 160), need larger scale study to 
+validate results of modeling
 
 ## Conclusion
 - Model performed moderately at classifying high-severity zip codes but did well classifying low-severity zip codes
