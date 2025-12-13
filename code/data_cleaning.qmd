@@ -357,10 +357,6 @@ zip_info = zip_info.drop(columns=["POP_DENOMINATOR"])
 ```
 
 
-```{python}
-zip_info.head()
-```
-
 # Drop rows with missing hopsitalzation rates (only 12 observations)
 
 ```{python}
@@ -376,7 +372,10 @@ missing_summary = pd.DataFrame({
     "missing_percent": missing_percent.round(2)
 })
 
-missing_summary.head()
+# Order by most missing values
+missing_summary = missing_summary.sort_values(by="missing_count", ascending=False)
+
+missing_summary
 ```
 
 
